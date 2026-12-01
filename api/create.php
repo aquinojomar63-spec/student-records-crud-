@@ -6,20 +6,20 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 $input     = getJsonInput();
-$name      = trim($input['name'] ?? '');
-$course    = trim($input['course'] ?? '');
+$name      = trim((string) ($input['name'] ?? ''));
+$course    = trim((string) ($input['course'] ?? ''));
 $yearLevel = filter_var($input['year_level'] ?? null, FILTER_VALIDATE_INT, [
-    'options' => ['min_range' => 1, 'max_range' => 4],
+    'options' => ['min_range' => 1, 'max_range' => 5],
 ]);
 
 if ($name === '' || $course === '' || $yearLevel === false) {
-    respond(['success' => false, 'message' => 'Enter a name, course, and year level from 1 to 4'], 422);
+    respond(['success' => false, 'message' => 'Name and course are required, and year level must be 1-5'], 400);
 }
 
 try {
     $stmt = $pdo->prepare('INSERT INTO students (name, course, year_level) VALUES (?, ?, ?)');
     $stmt->execute([$name, $course, $yearLevel]);
-    respond(['success' => true, 'message' => 'Student added', 'id' => (int) $pdo->lastInsertId()], 201);
+    respond(['success' => true, 'id' => (int) $pdo->lastInsertId()], 201);
 } catch (PDOException $e) {
     respond(['success' => false, 'message' => 'Could not add student'], 500);
 }
